@@ -1,0 +1,4 @@
+interface:
+  display_name: "Fluxo CBERS por MI"
+  short_description: "CBERS: seleção, mosaicos e faixas por MI"
+  default_prompt: "Use $fluxo-cbers para executar o fluxo do meu vetor às faixas, perguntando a tolerância de nuvens e como tratar cenas sem índice."

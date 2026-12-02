@@ -1,0 +1,217 @@
+ATUALIZACAO 1.1 - POLITICA DE NUVENS
+Ao iniciar, --max-nuvens e obrigatorio. O menu pergunta o valor.
+O limite se refere a cena inteira no catalogo, nao a porcao dentro do MI.
+--nuvens-desconhecidas revisar (padrao) mantem candidatas, mas bloqueia
+download automatico/processamento de selecionadas sem indice.
+Use excluir para elimina-las ou aceitar somente com decisao explicita
+do usuario; aceitar nao comprova o limite numerico.
+Para mudar a politica, use politica-nuvens e depois buscar novamente.
+O codigo nao mede nuvens em pixels nem inventa 0% para metadado ausente.
+
+FLUXO CBERS — VERSAO 1.1
+Do vetor inicial ao mosaico e ao esquema limpo de faixas
+
+COMECE AQUI
+
+1. Extraia o ZIP inteiro em uma pasta. Nao mova apenas um script: mantenha
+   fluxo.py, catalogo.py, downloads.py, modelo_downloads.html e motores juntos.
+2. Tenha QGIS instalado com seu Python/GDAL. A ferramenta nao exige pip.
+3. No Windows, abra INICIAR.bat com duplo clique. O programa procura o QGIS
+   em Arquivos de Programas. Se nao encontrar, veja "Escolher o Python" abaixo.
+4. Escolha "Criar projeto e gerar HTML". Informe:
+   - vetor de poligonos (GPKG, SHP ou GeoJSON), com CRS definido;
+   - uma pasta NOVA para o projeto;
+   - nome da camada, quando o arquivo tiver mais de uma;
+   - campo que identifica cada produto/MI. Pode ter outro nome, como CARTA.
+   Poligonos com o mesmo identificador sao reunidos. O vetor original nao muda.
+5. O HTML abre no navegador. Revise as previas e os links das cenas sugeridas.
+6. Baixe as imagens e coloque os TIFFs, com nomes originais, em 02_imagens.
+   Alternativa: no menu, escolha "Baixar imagens automaticamente".
+7. Escolha "Processar mosaicos e faixas". Pode informar um MI para teste;
+   deixe vazio para processar todos. O programa confere os downloads e executa
+   mosaico, articulacao detalhada e faixas limpas, nessa ordem.
+
+ENTREGAS
+
+03_mosaicos/MI_*.tif
+  Um raster RGB+alpha por MI, buffer externo de 50 m, EPSG:4674,
+  pixel nominal de aproximadamente 2 m, compressao LZW e piramides.
+04_articulacao/articulacao_projeto.gpkg
+  Contribuicao das fontes conferida contra o mosaico. Contem a articulacao,
+  molduras, legenda e lacunas. E o resultado detalhado para rastreabilidade.
+05_faixas/faixas_projeto.gpkg
+  Esquema limpo para o layout, sem o pontilhado de furos/fragmentos da mascara.
+  Abra edicao_articulacao_imagem_a no QGIS e rotule por num_art.
+  Filtre por "MI" = '2630-1', por exemplo. Use legenda_imagens para a legenda.
+  A articulacao e o esquema sao limitados ao MI original, sem o buffer do TIFF.
+
+Se testar um subconjunto, as saidas recebem sufixo MI_xxx ou grupo_xxx.
+Depois, execute todos para obter os GeoPackages unicos do projeto inteiro.
+
+SELECAO DAS IMAGENS
+
+A consulta e feita na API publica STAC do INPE, colecao CB4A-WPM-PCA-FUSED-1,
+RGB ja fusionado por PCA. Nao e necessario automatizar cliques no site.
+A proposta combina ganho de cobertura geometrica, data e percentual de
+nuvens quando informado. E uma heuristica; nao comprova a melhor selecao.
+Quando nuvens nao sao informadas, isso aparece no HTML. Nao existe deteccao
+automatica de nuvens nem avaliacao visual equivalente a uma revisao humana.
+Nao se deve interpretar 100% de cobertura do catalogo como 100% de pixels
+uteis no mosaico: bordas NoData, nuvens e nevoa podem continuar presentes.
+
+O HTML mostra todas as candidatas que intersectam a area com o buffer.
+Voce pode marcar/desmarcar cenas e mudar a prioridade pelas setas.
+A primeira da lista vence nas sobreposicoes onde tem dados validos.
+Se alterar algo, clique "Salvar selecao alterada" e use a opcao do menu
+"Aplicar selecao alterada no HTML", apontando para selecao_usuario.json.
+So depois baixe/processe. Mudar o HTML sozinho nao modifica o projeto.
+Reabrir o HTML antes de aplicar o JSON restaura a selecao salva anterior.
+
+A mudanca de selecao recalcula a cobertura e atualiza manifesto e prioridades.
+TIFFs extras em 02_imagens sao ignorados: apenas a selecao vigente e utilizada.
+Nao renomeie os arquivos nem deixe sufixos de download duplicado como "(1)".
+
+PADROES PRESERVADOS DO FLUXO VALIDADO
+
+- Buffer de 50 m calculado no UTM local, nunca diretamente em graus.
+- TIFF final EPSG:4674; o tamanho angular do pixel equivale a aproximadamente
+  2 m na latitude central de cada MI. A dimensao metrica varia com a latitude.
+- NoData conjunto RGB = 0/0/0. Zero em apenas um canal permanece valido.
+- Transparencia controlada por alpha, sem NoData separado nas bandas RGB.
+- Vizinho mais proximo. Nao corrige cores, nao remove nuvens ou nevoa.
+- Articulacao usa TIFFs temporarios no mesmo processamento do mosaico,
+  exigindo zero divergencias RGB/alpha. Nao usa a antiga leitura VRT.
+- Faixas usam envoltoria convexa do maior componente de cada cena, recortada
+  pelo MI, com prioridade e fechamento da area restante. Por padrao omite
+  cenas cujo maior componente tenha menos de 1000 m2, mantendo a maior se
+  todas forem pequenas. O JSON lista as cenas omitidas.
+
+O esquema limpo e uma REPRESENTACAO CARTOGRAFICA: pode preencher buracos
+de NoData e omitir pequenas contribuicoes verdadeiras. Ele nao substitui a
+articulacao detalhada para auditoria, medicao ou comprovacao de cobertura.
+Os identificadores num_art continuam ligados a legenda, mesmo com intervalos.
+
+ORGANIZACAO DE CADA PROJETO
+
+projeto.json       Configuracao, MIs e parametros
+entrada.gpkg      Copia normalizada do vetor, camada mi, campo MI, EPSG:4674
+01_catalogo/      HTML, catalogo completo, selecao.json, prioridades, links,
+                  lacunas geometricas do catalogo e historico de propostas
+02_imagens/       Cenas originais e eventuais downloads .part
+03_mosaicos/      TIFFs finais, plano e relatorio
+04_articulacao/   GeoPackage detalhado e relatorio
+05_faixas/        GeoPackage para apresentacao e relatorio de simplificacao
+logs/             Logs completos, conferencias e registro das etapas
+
+DOWNLOADS E RETOMADA
+
+O download automatico e sequencial, transmite por blocos e retoma .part
+quando o servidor aceita Range. Se o servidor ignora Range, reinicia o
+parcial para nao concatenar arquivos indevidamente. Falhas preservam o .part.
+Arquivos concluidos nao sao sobrescritos automaticamente.
+Quando o catalogo informa SHA-256, o programa confere o arquivo inteiro.
+Sem hash conhecido, confere tamanho, estrutura RGB/CRS e amostras de leitura;
+isso nao certifica todos os pixels. O resultado fica registrado nos logs.
+Checksums ja aprovados sao armazenados em cache por caminho, tamanho, data
+de modificacao e checksum esperado. Arquivos alterados sao conferidos de novo.
+
+Executar o processamento novamente pula etapas concluidas da mesma
+configuracao, com as mesmas entradas e arquivos de saida. Uma etapa que
+falhou e tentada novamente. Mudanca de selecao/parametros/arquivos exige
+--refazer para substituir saidas antigas. Nao ha retomada no meio de um MI;
+os MIs ja terminados podem ser reutilizados.
+Nao use duas instancias simultaneas sobre a mesma pasta de projeto.
+Mantenha o mesmo QGIS/Python para mosaico e articulacao de um projeto.
+
+COMANDOS DIRETOS (POWERSHELL)
+
+Na pasta extraida, com QGIS 3.24.3 como exemplo:
+
+& "C:\Program Files\QGIS 3.24.3\bin\python-qgis.bat" .\fluxo.py diagnostico
+
+Criar projeto e gerar HTML:
+& "C:\Program Files\QGIS 3.24.3\bin\python-qgis.bat" .\fluxo.py iniciar --vetor "E:\dados\area.gpkg" --camada folhas --campo MI --projeto "E:\CBERS\meu_projeto" --max-nuvens 10 --nuvens-desconhecidas revisar
+
+Baixar automaticamente (opcional):
+& "C:\Program Files\QGIS 3.24.3\bin\python-qgis.bat" .\fluxo.py baixar --projeto "E:\CBERS\meu_projeto"
+
+Processar um MI primeiro:
+& "C:\Program Files\QGIS 3.24.3\bin\python-qgis.bat" .\fluxo.py executar --projeto "E:\CBERS\meu_projeto" --mi 2630-1
+
+Processar todos depois dos downloads:
+& "C:\Program Files\QGIS 3.24.3\bin\python-qgis.bat" .\fluxo.py executar --projeto "E:\CBERS\meu_projeto"
+
+Aplicar mudancas exportadas pelo HTML:
+& "C:\Program Files\QGIS 3.24.3\bin\python-qgis.bat" .\fluxo.py selecionar --projeto "E:\CBERS\meu_projeto" --arquivo "E:\Downloads\selecao_usuario.json"
+
+Os mesmos argumentos funcionam com .\INICIAR.bat no lugar do Python + fluxo.py.
+Outros comandos: buscar, conferir, mosaicos, articulacao, faixas, status.
+Use --help depois de qualquer comando para ver suas opcoes.
+
+PARAMETROS E REPROCESSAMENTO
+
+Ao iniciar: --inicio 2025-01-01 --fim 2026-11-29 --buffer 50 --resolucao 2
+Sem datas, pesquisa todo o periodo disponivel da colecao.
+--sem-busca cria a estrutura para consultar mais tarde com buscar.
+--catalogo-json permite reutilizar um FeatureCollection STAC salvo offline.
+
+No projeto.json podem ser ajustados memoria_mb, threads, tolerancia_faixas_m
+e area_minima_faixas_m2. Use numeros positivos (area minima pode ser zero).
+Se alterar vetor, buffer ou periodo, execute buscar novamente e revise o HTML.
+Nao edite a lista mis ou nomes de arquivos: crie outro projeto para outro vetor.
+O CRS final desta ferramenta e fixo em 4674; nao mude epsg_saida.
+
+--refazer recria os resultados das etapas solicitadas. Por exemplo, para
+alterar apenas o esquema: ajuste tolerancia_faixas_m e execute faixas --refazer.
+--permitir-lacunas aceita falta de cobertura GEOMETRICA do catalogo. Use apenas
+se isso for intencional; nao preenche dados ausentes nos rasters.
+Os limites de nuvens e NoData reais ainda precisam de conferencia visual.
+
+ESCOLHER O PYTHON / OUTROS SISTEMAS
+
+INICIAR.bat procura instalacoes QGIS em %ProgramFiles%. Se houver varias,
+use o caminho explicito do python-qgis.bat desejado para manter consistencia.
+Ou defina a variavel de ambiente CBERS_PYTHON com esse caminho antes de abrir.
+Para Linux/macOS, use python3 fluxo.py em um ambiente com osgeo/GDAL e numpy.
+O fluxo foi testado no Windows; o launcher .bat e exclusivo do Windows.
+Nao sao necessarios shapely, geopandas, rasterio, requests ou navegador automatizado.
+
+ESPACO E DURACAO
+
+Os downloads podem somar dezenas de GB. O HTML mostra tamanhos quando
+informados. Alem dos originais, reserve espaco para TIFFs finais, piramides
+e TIFFs temporarios da articulacao (uma copia recortada/reprojetada por fonte
+do MI em processamento). Pouca RAM limita o cache, nao o tamanho do projeto.
+O processamento pode durar horas; o tempo depende do numero de MIs e disco.
+Internet e necessaria na consulta, nas previas e nos downloads, mas nao nas
+etapas locais depois de baixar tudo. Os temporarios ficam no disco da saida
+da articulacao; metadados temporarios de corte usam a pasta temporaria do sistema.
+
+SOLUCAO DE PROBLEMAS
+
+"No module named osgeo": voce usou outro Python. Execute pelo Python do QGIS.
+"Campo MI nao encontrado": informe --campo com o nome real da coluna.
+"Informe --camada": o vetor tem varias camadas; escolha a camada de poligonos.
+"Downloads incompletos/invalidos": confira 02_imagens, nomes, tamanhos e hashes.
+  Um .tif incompleto deve ser movido para fora antes de baixar novamente.
+"Saida existente de outra execucao": use --refazer ou uma nova pasta de projeto.
+"Fontes nao reproduzem o mosaico": leia o log; use as mesmas imagens e o mesmo
+  QGIS, memoria e threads. Nao desative a conferencia para forcar o resultado.
+Faltou energia: execute o mesmo comando. Em erro de arquivo em uso, feche a
+  camada correspondente no QGIS antes de tentar substituir o resultado.
+Falha de internet na criacao: se projeto.json foi criado, use buscar na pasta
+  existente. Nao tente iniciar por cima de uma pasta que ja possui dados.
+
+TESTES E LIMITES DA ENTREGA
+
+Validado com Python/GDAL do QGIS 3.22.3 (GDAL 3.4.1): fluxo integrado offline,
+vetor com campo diferente de MI, HTML e selecao editada, SHA-256, deteccao de
+TIFF alterado, ignorar imagens extras, EPSG:4674, buffer 50 m, NoData/alpha,
+articulacao, faixas e retomada. Download testado com servidor HTTP local,
+retomada Range, servidor que ignora Range e tamanho remoto divergente.
+Consulta real ao STAC feita com dadops1.gpkg, sem baixar/processar as cenas
+completas. O teste de producao com os seus TIFFs reais continua sendo necessario.
+
+FONTES
+https://data.inpe.br/docs/stac/
+https://data.inpe.br/bdc/stac/v1/collections/CB4A-WPM-PCA-FUSED-1

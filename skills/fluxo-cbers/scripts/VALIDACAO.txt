@@ -1,0 +1,41 @@
+VALIDACAO DA VERSAO 1.0 — 29/11/2026
+
+Ambiente local: Windows, Python 3.9 do QGIS 3.22.3, GDAL 3.4.1, numpy 1.20.2.
+
+Teste integrado offline, testes/teste_fluxo.py:
+- Normalizacao de vetor com camada folhas e campo carta, dois MIs.
+- Consulta de FeatureCollection salvo, proposta e HTML.
+- Alteracao de selecao por JSON e prioridades.
+- Bloqueio quando faltam TIFFs; verificacao SHA-256 das fontes.
+- Imagem extra nao selecionada ignorada no mosaico.
+- TIFFs em EPSG:4674, buffer 50 m, RGB+alpha sem NoData por banda.
+- Articulacao conferida com zero divergencias, esquema de faixas valido.
+- Segunda execucao pula etapas sem modificar o resultado.
+- Alteracao de um byte do TIFF detectada mesmo apos validacao anterior.
+Resultado: PASSOU.
+
+Testes de download, testes/teste_downloads.py, servidor HTTP local:
+- Parcial retomado por Range/206.
+- Servidor ignora Range/200: reinicia sem concatenar bytes duplicados.
+- Tamanho remoto divergente rejeitado, sem publicar TIFF final.
+Resultado: PASSOU.
+
+HTML em Edge headless, automatizado com Playwright:
+- 264 candidatas renderizadas, selecao e prioridade visiveis.
+- Desmarcar cena atualiza a selecao.
+- Exportacao JSON corresponde a selecao alterada.
+- Filtro de selecionadas funciona, sem erros JavaScript.
+- Captura de tela revisada visualmente.
+Resultado: PASSOU.
+
+Launcher INICIAR.bat diagnostico: encontrou Python QGIS e dependencias.
+Consulta real ao STAC INPE com dadops1.gpkg e buffer 50 m: paginacao concluida,
+264 cenas intersectantes; HTML de demonstracao gerado sem baixar os GeoTIFFs.
+A sugestao automatica nao passou por triagem visual de qualidade das cenas.
+
+As cenas reais completas nao foram baixadas/processadas nesta entrega.
+O teste completo em producao deve ser feito no computador com esses arquivos.
+
+Para repetir os testes locais:
+python-qgis.bat testes/teste_fluxo.py
+python-qgis.bat testes/teste_downloads.py

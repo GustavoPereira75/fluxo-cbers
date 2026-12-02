@@ -1,0 +1,44 @@
+ATUALIZACAO 1.1 - POLITICA DE NUVENS
+Ao iniciar, --max-nuvens e obrigatorio. O menu pergunta o valor.
+O limite se refere a cena inteira no catalogo, nao a porcao dentro do MI.
+--nuvens-desconhecidas revisar (padrao) mantem candidatas, mas bloqueia
+download automatico/processamento de selecionadas sem indice.
+Use excluir para elimina-las ou aceitar somente com decisao explicita
+do usuario; aceitar nao comprova o limite numerico.
+Para mudar a politica, use politica-nuvens e depois buscar novamente.
+O codigo nao mede nuvens em pixels nem inventa 0% para metadado ausente.
+
+FLUXO CBERS — GUIA RAPIDO
+
+REQUISITO: QGIS com Python/GDAL instalado.
+
+1. EXTRAIA O ZIP E ABRA INICIAR.bat
+   Mantenha todos os arquivos e a pasta motores juntos.
+
+2. CRIE O PROJETO PELO MENU
+   Informe o vetor de poligonos, a camada, o campo MI e uma pasta nova.
+   O programa consulta o INPE e abre o HTML com as imagens.
+
+3. REVISE E BAIXE
+   Revise as previas. Se mudar cenas/prioridades, salve a selecao no HTML
+   e aplique esse JSON pela opcao 3 do menu.
+   Baixe os TIFFs para 02_imagens, ou use o download automatico da opcao 4.
+
+4. PROCESSE
+   Na opcao 6, informe um MI para testar ou deixe vazio para todos.
+   Depois da conferencia dos downloads, o programa executa tudo em sequencia.
+
+RESULTADOS
+   03_mosaicos: TIFFs por MI, buffer 50 m, EPSG:4674, RGB+alpha.
+   04_articulacao: geometria detalhada das contribuicoes das cenas.
+   05_faixas: esquema limpo para o layout, com campos e legenda por MI.
+
+INTERRUPCAO? Abra o mesmo projeto pela opcao 2 e execute de novo.
+As etapas concluidas da mesma configuracao sao reutilizadas.
+
+ATENCAO A SELECAO: cobertura no catalogo nao significa imagem sem nuvens
+ou sem NoData. Confira as previas e os produtos finais no QGIS.
+O esquema limpo e ilustrativo; preserve a articulacao detalhada.
+
+Se INICIAR.bat nao encontrar o QGIS, leia a secao "Escolher o Python" de
+LEIA_PRIMEIRO.txt. Esse arquivo tambem contem comandos e solucao de erros.
